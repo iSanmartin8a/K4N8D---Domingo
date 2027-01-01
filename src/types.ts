@@ -14,6 +14,8 @@ export type CalendarEvent = {
   /** 'HH:MM'. Las dos horas son null en los eventos de todo el día. */
   startTime: string | null
   endTime: string | null
+  /** Se repite cada año desde startDate. */
+  yearly: boolean
 }
 
 export type MediaKind = 'movie' | 'book' | 'concert'

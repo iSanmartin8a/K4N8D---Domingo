@@ -7,7 +7,7 @@ export interface Store {
   listCategories(): Promise<Category[]>
   saveCategory(category: Category): Promise<void>
   deleteCategory(id: string): Promise<void>
-  /** Eventos que tocan el rango, con ambas fechas incluidas. */
+  /** Eventos que tocan el rango, con ambas fechas incluidas, y los anuales que ya hayan empezado. */
   listEvents(from: DateKey, to: DateKey): Promise<CalendarEvent[]>
   saveEvent(event: CalendarEvent): Promise<void>
   deleteEvent(id: string): Promise<void>

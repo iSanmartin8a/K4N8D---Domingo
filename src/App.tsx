@@ -31,6 +31,7 @@ import { ThemeButton } from './ui/Theme.tsx'
 import { WeekView } from './ui/WeekView.tsx'
 import { YearView } from './ui/YearView.tsx'
 import { useData } from './useData.ts'
+import { expandYearly, originalOf } from './yearly.ts'
 
 const VIEWS: { id: View; label: string; key: string }[] = [
   { id: 'week', label: 'Semana', key: 's' },
@@ -71,14 +72,16 @@ export function App({ user }: Props) {
   const lastPicked = picked?.at(-1) ?? ''
   const yearEnd = makeKey(year + 1, 1, 31)
   // Con margen: la primera y la última semana asoman a los años vecinos.
-  const data = useData(makeKey(year - 1, 12, 1), lastPicked > yearEnd ? lastPicked : yearEnd)
+  const from = makeKey(year - 1, 12, 1)
+  const to = lastPicked > yearEnd ? lastPicked : yearEnd
+  const data = useData(from, to)
 
   const events = useMemo(
     () => [
-      ...data.events.filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
+      ...expandYearly(data.events, from, to).filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
       ...concertEvents(data.media),
     ],
-    [data.events, data.media, hidden],
+    [data.events, data.media, hidden, from, to],
   )
   const categories = useMemo(() => [...data.categories, CONCERTS], [data.categories])
 
@@ -121,13 +124,14 @@ export function App({ user }: Props) {
         endDate: end >= 1440 ? addDays(date, 1) : date,
         startTime: start === undefined ? null : toTime(start),
         endTime: start === undefined ? null : toTime(end),
+        yearly: false,
       },
     })
   }
   const edit = (event: CalendarEvent) => {
     const item = concertOf(event, data.media)
     if (item) setConcert(item)
-    else setEditing({ event, isNew: false })
+    else setEditing({ event: originalOf(event, data.events), isNew: false })
   }
 
   // Día en el que crear desde el botón «+»: hoy si está a la vista.

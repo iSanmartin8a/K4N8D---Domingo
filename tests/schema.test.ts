@@ -92,3 +92,11 @@ test('la migración de conciertos actualiza una base antigua sin perder nada', a
   await assert.rejects(as(ANA, insert, ['otra']), /check constraint/)
   assert.equal((await as(ANA, 'select * from media')).length, 2)
 })
+
+test('la migración de eventos anuales conserva los que había', async () => {
+  await db.exec('alter table events drop column yearly')
+  const before = await as(ANA, 'select id from events order by id')
+  assert.ok(before.length > 0)
+  await db.exec(await readFile(new URL('../supabase/2027-01-eventos-anuales.sql', import.meta.url), 'utf8'))
+  assert.deepEqual(await as(ANA, 'select id from events where not yearly order by id'), before)
+})

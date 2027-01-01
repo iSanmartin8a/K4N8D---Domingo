@@ -22,5 +22,5 @@ export const colorStyle = (event: CalendarEvent, categories: Category[]) =>
 /** De un concierto se sabe cuándo empieza y dónde, no cuándo acaba. */
 export const timeLabel = (event: CalendarEvent, start = event.startTime) => {
   if (isConcert(event)) return [start, event.notes].filter(Boolean).join(' · ') || 'Concierto'
-  return start ? `${start} – ${event.endTime}` : 'Todo el día'
+  return start ? `${start} – ${event.endTime}` : event.yearly ? 'Cada año' : 'Todo el día'
 }

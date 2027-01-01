@@ -27,7 +27,7 @@ export const localStore: Store = {
   },
   listEvents: async (from, to) =>
     read<Awaited<ReturnType<Store['listEvents']>>[number]>('events').filter(
-      (event) => event.startDate <= to && event.endDate >= from,
+      (event) => event.startDate <= to && (event.yearly || event.endDate >= from),
     ),
   saveEvent: (event) => save('events', event),
   deleteEvent: (id) => remove('events', id),

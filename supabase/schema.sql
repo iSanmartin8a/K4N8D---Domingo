@@ -22,6 +22,8 @@ create table public.events (
   end_date date not null,
   start_time time,
   end_time time,
+  -- Se guarda una vez; las repeticiones las calcula la app.
+  yearly boolean not null default false,
   created_at timestamptz not null default now(),
   -- La clave incluye user_id para que nadie pueda usar una categoría ajena.
   foreign key (category_id, user_id) references public.categories (id, user_id)

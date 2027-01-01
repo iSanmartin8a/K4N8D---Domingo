@@ -11,6 +11,7 @@ type EventRow = {
   end_date: string
   start_time: string | null
   end_time: string | null
+  yearly: boolean
 }
 type MediaRow = {
   id: string
@@ -34,6 +35,7 @@ const toEvent = (row: EventRow): CalendarEvent => ({
   // Postgres devuelve 'HH:MM:SS'.
   startTime: row.start_time?.slice(0, 5) ?? null,
   endTime: row.end_time?.slice(0, 5) ?? null,
+  yearly: row.yearly,
 })
 const fromEvent = (event: CalendarEvent): EventRow => ({
   id: event.id,
@@ -44,6 +46,7 @@ const fromEvent = (event: CalendarEvent): EventRow => ({
   end_date: event.endDate,
   start_time: event.startTime,
   end_time: event.endTime,
+  yearly: event.yearly,
 })
 const toMedia = (row: MediaRow): MediaItem => ({
   id: row.id,
@@ -101,9 +104,9 @@ export function cloudStore(supabase: SupabaseClient): Store {
         await all<EventRow>((a, b) =>
           supabase
             .from('events')
-            .select('id,category_id,title,notes,start_date,end_date,start_time,end_time')
+            .select('id,category_id,title,notes,start_date,end_date,start_time,end_time,yearly')
             .lte('start_date', to)
-            .gte('end_date', from)
+            .or(`end_date.gte.${from},yearly.is.true`)
             .order('start_date')
             .order('id')
             .range(a, b),

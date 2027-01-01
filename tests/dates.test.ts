@@ -6,7 +6,7 @@ import { weekDays } from '../src/dates.ts'
 import type { CalendarEvent } from '../src/types.ts'
 
 const event = (id: string, startDate: string, endDate = startDate, startTime: string | null = null, endTime: string | null = null): CalendarEvent =>
-  ({ id, title: id, notes: '', categoryId: null, startDate, endDate, startTime, endTime })
+  ({ id, title: id, notes: '', categoryId: null, yearly: false, startDate, endDate, startTime, endTime })
 
 test('la semana empieza en lunes y cruza el año', () => {
   assert.equal(weekdayOf('2027-01-01'), 4) // viernes

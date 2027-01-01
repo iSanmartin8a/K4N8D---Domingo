@@ -38,7 +38,7 @@ export function samples(today: string) {
   const events: CalendarEvent[] = []
   const add = (categoryId: string, title: string, from: number, days = 1, startTime: string | null = null, endTime: string | null = null) =>
     events.push({
-      id: `demo-${events.length}`, categoryId, title, notes: '', startTime, endTime,
+      id: `demo-${events.length}`, categoryId, title, notes: '', startTime, endTime, yearly: categoryId === 'cumples',
       startDate: addDays(monday, from), endDate: addDays(monday, from + days - 1),
     })
   for (let week = -8; week <= 16; week++) {

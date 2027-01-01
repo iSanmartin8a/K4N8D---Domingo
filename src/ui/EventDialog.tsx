@@ -118,6 +118,11 @@ export function EventDialog({ event, isNew, data, onSaved, onClose }: Props) {
             Todo el día
             {overnight && <em>Termina al día siguiente</em>}
           </label>
+          <label className="check">
+            <input type="checkbox" checked={draft.yearly ?? false} onChange={(e) => set({ yearly: e.target.checked })} />
+            Repetir cada año
+            {!isNew && event.yearly && <em>Cambia en todos</em>}
+          </label>
 
           <textarea
             value={draft.notes}

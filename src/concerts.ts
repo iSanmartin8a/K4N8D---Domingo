@@ -23,6 +23,7 @@ export const concertEvents = (media: MediaItem[]): CalendarEvent[] =>
         endDate: item.finishedOn,
         startTime: item.startTime ?? null,
         endTime: item.startTime ? `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}` : null,
+        yearly: false,
       }
     })
 
