@@ -23,7 +23,7 @@ export function MediaDialog({ item, kind, defaultDate, today, data, onAdded, onC
   const [draft, setDraft] = useState<MediaItem | null>(item)
   const [query, setQuery] = useState('')
   const start = (from: Omit<SearchResult, 'sourceId'> & { sourceId: string | null }) =>
-    setDraft({ ...from, id: crypto.randomUUID(), kind, finishedOn: defaultDate })
+    setDraft({ ...from, id: crypto.randomUUID(), kind, finishedOn: defaultDate, startTime: null })
 
   const noun = KINDS[kind].one
   return (
@@ -293,6 +293,18 @@ function Details({ draft, setDraft, original, today, data, onAdded, onBack, onCl
               onChange={(event) => event.target.value && set({ finishedOn: event.target.value })}
             />
           </label>
+          {draft.kind === 'concert' && (
+            <label className={`finished-time ${draft.startTime ? 'is-on' : ''}`}>
+              {draft.startTime ?? '+ Hora'}
+              <input
+                type="time"
+                aria-label="Hora de inicio (opcional)"
+                value={draft.startTime ?? ''}
+                onClick={(event) => event.currentTarget.showPicker?.()}
+                onChange={(event) => set({ startTime: event.target.value || null })}
+              />
+            </label>
+          )}
         </div>
 
         {error && <p className="error" role="alert">{error}</p>}

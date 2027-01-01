@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { addMonths, lifeWeeks, LIFE_YEARS, YEAR_WEEKS } from '../dates.ts'
+import { useIsPhone } from '../hooks.ts'
 import type { DateKey } from '../types.ts'
 import { CloseButton, Dialog, useSubmit } from './Dialog.tsx'
 import { Domingo } from './Domingo.tsx'
@@ -9,17 +10,25 @@ const CELL = 10
 const DECADES = Array.from({ length: LIFE_YEARS / 10 }, (_, i) => i * 10)
 const number = new Intl.NumberFormat('es-ES', { useGrouping: 'always' })
 
-/** Un solo trazo con todos los cuadraditos: 5.2 elementos sueltos irían lentos. */
-const squares = (from: number, to: number) => {
+type Cell = { width: number; height: number }
+const SQUARE: Cell = { width: CELL, height: CELL }
+
+/** Un solo trazo con todos los cuadraditos: 5.200 elementos sueltos irían lentos. */
+const squares = (from: number, to: number, { width, height }: Cell) => {
+  const gap = Math.min(width, height) * 0.2
+  const w = width - gap
+  const h = height - gap
+  const r = Math.min(w, h) * 0.31
+  const arc = (x: number, y: number) => `a${r} ${r} 0 0 1 ${x} ${y}`
+  const shape = `h${w - 2 * r}${arc(r, r)}v${h - 2 * r}${arc(-r, r)}h${2 * r - w}${arc(-r, -r)}v${2 * r - h}${arc(r, -r)}z`
   let path = ''
   for (let week = from; week < to; week++) {
-    const x = (week % YEAR_WEEKS) * CELL + 1
-    const y = Math.floor(week / YEAR_WEEKS) * CELL + 1
-    path += `M${x + 2.5} ${y}h3a2.5 2.5 0 0 1 2.5 2.5v3a2.5 2.5 0 0 1-2.5 2.5h-3a2.5 2.5 0 0 1-2.5-2.5v-3a2.5 2.5 0 0 1 2.5-2.5z`
+    const x = (week % YEAR_WEEKS) * width + gap / 2 + r
+    const y = Math.floor(week / YEAR_WEEKS) * height + gap / 2
+    path += `M${x.toFixed(2)} ${y.toFixed(2)}${shape}`
   }
   return path
 }
-const ALL = squares(0, WEEKS)
 
 export function LifeButton({ onOpen }: { onOpen: () => void }) {
   return (
@@ -76,26 +85,53 @@ export function LifeDialog({ birthdate, today, onSave, onClose }: Props) {
         <div className="life-text">
           <h2><b>{number.format(left)}</b> domingos te quedan hasta los cien</h2>
           <p>
-            Llevas {number.format(lived)} semanas, el {Math.floor((lived / WEEKS) * 100)} %.{' '}
+            Llevas {number.format(lived)} semanas, el {Math.floor((lived / WEEKS) * 100)} %.{' '}
             <button type="button" className="link" onClick={() => setEditing(true)}>Cambiar fecha</button>
           </p>
         </div>
       )}
       <Domingo />
-      <svg
-        className="life-grid"
-        viewBox={`-26 0 ${YEAR_WEEKS * CELL + 26} ${LIFE_YEARS * CELL}`}
-        role="img"
-        aria-label={birthdate ? `${number.format(lived)} semanas vividas de ${number.format(WEEKS)}` : 'Cien años en semanas'}
-      >
-        {DECADES.map((age) => (
-          <text key={age} x="-8" y={age * CELL + 9} textAnchor="end">{age}</text>
-        ))}
-        <path className="life-all" d={ALL} />
-        {/* La clave repite la animación al cambiar de fecha. */}
-        {lived > 0 && <path key={lived} className="life-lived" d={squares(0, lived)} />}
-        {birthdate && left > 0 && <path key={`now-${lived}`} className="life-now" d={squares(lived, lived + 1)} />}
-      </svg>
+      <LifeGrid lived={lived} hasBirthdate={birthdate !== null} />
     </Dialog>
+  )
+}
+
+function LifeGrid({ lived, hasBirthdate }: { lived: number; hasBirthdate: boolean }) {
+  const isPhone = useIsPhone()
+  const svg = useRef<SVGSVGElement>(null)
+  const [room, setRoom] = useState<Cell | null>(null)
+
+  // En el móvil se dibuja a la medida del hueco: de lado a lado y con los cien años a la vista.
+  useLayoutEffect(() => {
+    if (!isPhone) return setRoom(null)
+    const element = svg.current!
+    const measure = () => setRoom({ width: element.clientWidth, height: element.clientHeight })
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [isPhone])
+
+  const margin = room ? 20 : 26
+  const width = room ? (room.width - margin) / YEAR_WEEKS : CELL
+  const cell = room ? { width, height: Math.min(width, room.height / LIFE_YEARS) } : SQUARE
+  const all = useMemo(() => squares(0, WEEKS, cell), [cell.width, cell.height])
+
+  return (
+    <svg
+      ref={svg}
+      className="life-grid"
+      viewBox={`${-margin} 0 ${YEAR_WEEKS * cell.width + margin} ${room ? room.height : LIFE_YEARS * CELL}`}
+      role="img"
+      aria-label={hasBirthdate ? `${number.format(lived)} semanas vividas de ${number.format(WEEKS)}` : 'Cien años en semanas'}
+    >
+      {DECADES.map((age) => (
+        <text key={age} x="-8" y={(age + 0.5) * cell.height} dominantBaseline="central" textAnchor="end">{age}</text>
+      ))}
+      <path className="life-all" d={all} />
+      {/* La clave repite la animación al cambiar de fecha. */}
+      {lived > 0 && <path key={lived} className="life-lived" d={squares(0, lived, cell)} />}
+      {hasBirthdate && lived < WEEKS && <path key={`now-${lived}`} className="life-now" d={squares(lived, lived + 1, cell)} />}
+    </svg>
   )
 }

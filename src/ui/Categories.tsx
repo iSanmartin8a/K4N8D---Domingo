@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { COLORS, colorVar, type Category } from '../types.ts'
 import type { Data } from '../useData.ts'
 import { DeleteButton, Dialog, useSubmit } from './Dialog.tsx'
+import { Signature } from './Signature.tsx'
 
 const LABELS: Record<string, string> = {
   coral: 'Coral', orange: 'Naranja', yellow: 'Amarillo', lime: 'Lima', green: 'Verde',
@@ -97,6 +98,7 @@ export function CategoryBar({ data, hidden, onToggle }: BarProps) {
         </span>
       ))}
       <button className="chip-new" onClick={() => setEditing('new')}>+ Categoría</button>
+      <Signature />
       {editing && (
         <Dialog label={editing === 'new' ? 'Nueva categoría' : 'Editar categoría'} className="small" onClose={close}>
           <CategoryForm data={data} category={editing === 'new' ? undefined : editing} onDone={close} />

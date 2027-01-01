@@ -20,6 +20,7 @@ type MediaRow = {
   year: number | null
   poster_url: string | null
   finished_on: string
+  start_time: string | null
   source_id: string | null
 }
 
@@ -52,6 +53,7 @@ const toMedia = (row: MediaRow): MediaItem => ({
   year: row.year,
   posterUrl: row.poster_url,
   finishedOn: row.finished_on,
+  startTime: row.start_time?.slice(0, 5) ?? null,
   sourceId: row.source_id,
 })
 const fromMedia = (item: MediaItem): MediaRow => ({
@@ -62,6 +64,7 @@ const fromMedia = (item: MediaItem): MediaRow => ({
   year: item.year,
   poster_url: item.posterUrl,
   finished_on: item.finishedOn,
+  start_time: item.startTime ?? null,
   source_id: item.sourceId,
 })
 
@@ -114,7 +117,7 @@ export function cloudStore(supabase: SupabaseClient): Store {
         await all<MediaRow>((a, b) =>
           supabase
             .from('media')
-            .select('id,kind,title,creator,year,poster_url,finished_on,source_id')
+            .select('id,kind,title,creator,year,poster_url,finished_on,start_time,source_id')
             .order('finished_on')
             .order('id')
             .range(a, b),

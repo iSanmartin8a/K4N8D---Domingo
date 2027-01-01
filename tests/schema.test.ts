@@ -81,11 +81,14 @@ test('los pósters solo se suben a la carpeta propia', async () => {
 test('la migración de conciertos actualiza una base antigua sin perder nada', async () => {
   const insert = `insert into media (kind, title, finished_on) values ($1, 'x', '2027-01-01')`
   await db.exec(`alter table media drop constraint media_kind_check;
-    alter table media add constraint media_kind_check check (kind in ('movie', 'book'))`)
+    alter table media add constraint media_kind_check check (kind in ('movie', 'book'));
+    alter table media drop column start_time`)
   await as(ANA, insert, ['movie'])
   await assert.rejects(as(ANA, insert, ['concert']), /check constraint/)
   await db.exec(await readFile(new URL('../supabase/2027-01-conciertos.sql', import.meta.url), 'utf8'))
+  await db.exec(await readFile(new URL('../supabase/2027-01-hora-conciertos.sql', import.meta.url), 'utf8'))
   await as(ANA, insert, ['concert'])
+  await as(ANA, `update media set start_time = '21:00' where kind = 'concert'`)
   await assert.rejects(as(ANA, insert, ['otra']), /check constraint/)
   assert.equal((await as(ANA, 'select * from media')).length, 2)
 })

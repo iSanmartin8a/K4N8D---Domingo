@@ -15,14 +15,16 @@ import {
   weekDays,
   yearOf,
 } from './dates.ts'
+import { concertEvents, concertOf, CONCERTS } from './concerts.ts'
 import { useIsPhone, useNow, useStored } from './hooks.ts'
 import { endDemo, isDemo } from './store/demo.ts'
 import { supabase } from './store/supabase.ts'
-import type { CalendarEvent, DateKey, View } from './types.ts'
+import type { CalendarEvent, DateKey, MediaItem, View } from './types.ts'
 import { Badge } from './ui/Badge.tsx'
 import { CategoryBar } from './ui/Categories.tsx'
 import { EventDialog } from './ui/EventDialog.tsx'
 import { LifeButton, LifeDialog } from './ui/Life.tsx'
+import { MediaDialog } from './ui/MediaDialog.tsx'
 import { MonthView } from './ui/MonthView.tsx'
 import { Shelf } from './ui/Shelf.tsx'
 import { ThemeButton } from './ui/Theme.tsx'
@@ -62,6 +64,7 @@ export function App({ user }: Props) {
   const [lifeOpen, setLifeOpen] = useState(false)
   const [localBirthdate, setLocalBirthdate] = useStored<DateKey | null>(isDemo ? 'demo:birthdate' : 'birthdate', null)
   const [editing, setEditing] = useState<{ event: CalendarEvent; isNew: boolean } | null>(null)
+  const [concert, setConcert] = useState<MediaItem | null>(null)
   // Días elegidos en la vista anual; null = la semana del cursor.
   const [picked, setPicked] = useState<DateKey[] | null>(null)
   const year = yearOf(cursor)
@@ -71,9 +74,13 @@ export function App({ user }: Props) {
   const data = useData(makeKey(year - 1, 12, 1), lastPicked > yearEnd ? lastPicked : yearEnd)
 
   const events = useMemo(
-    () => data.events.filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
-    [data.events, hidden],
+    () => [
+      ...data.events.filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
+      ...concertEvents(data.media),
+    ],
+    [data.events, data.media, hidden],
   )
+  const categories = useMemo(() => [...data.categories, CONCERTS], [data.categories])
 
   const open: OpenDay = (next, date) => {
     if (next === view && date === cursor && !picked) return
@@ -117,7 +124,11 @@ export function App({ user }: Props) {
       },
     })
   }
-  const edit = (event: CalendarEvent) => setEditing({ event, isNew: false })
+  const edit = (event: CalendarEvent) => {
+    const item = concertOf(event, data.media)
+    if (item) setConcert(item)
+    else setEditing({ event, isNew: false })
+  }
 
   // Día en el que crear desde el botón «+»: hoy si está a la vista.
   const defaultDay = (() => {
@@ -160,7 +171,7 @@ export function App({ user }: Props) {
     year: [year, null],
   }[view]
   const unit = { week: 'semana', month: 'mes', year: 'año' }[view]
-  const viewProps = { cursor, today, events, categories: data.categories, onOpen: open, onNew: create, onEdit: edit }
+  const viewProps = { cursor, today, events, categories, onOpen: open, onNew: create, onEdit: edit }
 
   const switcher = (
     <div className="switcher" role="group" aria-label="Vista" style={{ '--i': depth(view) } as React.CSSProperties}>
@@ -244,6 +255,17 @@ export function App({ user }: Props) {
           today={today}
           onSave={saveBirthdate}
           onClose={() => setLifeOpen(false)}
+        />
+      )}
+      {concert && (
+        <MediaDialog
+          item={concert}
+          kind="concert"
+          defaultDate={today}
+          today={today}
+          data={data}
+          onAdded={() => {}}
+          onClose={() => setConcert(null)}
         />
       )}
       {editing && <EventDialog {...editing} data={data} onSaved={setLastCategory} onClose={() => setEditing(null)} />}

@@ -168,6 +168,12 @@ a { color: inherit; }
 .badge:hover .badge-stack .poster:first-child:not(:last-child) { transform: rotate(-10deg) translateX(-2px); }
 .badge:hover .badge-stack .poster:last-child:not(:first-child) { transform: rotate(8deg) translateX(2px); }
 
+/* ---------- Firma ---------- */
+.by { display: inline-flex; flex: none; align-items: center; gap: 5px; padding: 8px 0; color: var(--muted); font-size: 15px; white-space: nowrap; text-decoration: none; }
+.by:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.categories .by { margin-left: auto; padding: 0 10px 0 20px; }
+.login .by { position: absolute; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; translate: -50%; }
+
 /* ---------- Categorías ---------- */
 .categories {
   display: flex;
@@ -320,7 +326,8 @@ a { color: inherit; }
 .week-list h2 b { display: block; font: 500 30px/1 var(--display); color: var(--ink); }
 .week-list .is-today h2 b { color: var(--accent); font-weight: 700; }
 .week-list section > div { display: grid; gap: 4px; }
-.row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 9px; background: var(--c); color: var(--on-c); text-align: left; }
+/* Si la hora y el sitio no caben al lado del título, bajan a otra línea. */
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 9px 12px; border-radius: 9px; background: var(--c); color: var(--on-c); text-align: left; }
 .row strong { font-weight: 600; overflow-wrap: anywhere; }
 .row time { flex: none; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .row-new { height: 36px; border-radius: 9px; color: var(--muted); text-align: left; padding-left: 12px; font-size: 18px; }
@@ -421,7 +428,6 @@ a { color: inherit; }
 .day-popover p { color: var(--muted); }
 .day-popover .row:hover { filter: brightness(1.07); }
 .day-popover-media { display: flex; align-items: center; gap: 10px; }
-.day-popover-media small { display: block; color: var(--muted); font-size: 13px; }
 .day-popover-media .poster { width: 32px; flex: none; border-radius: 4px; }
 .day-popover-actions { display: flex; justify-content: space-between; margin: 4px -6px -6px; }
 .day-popover-actions button { height: 36px; padding: 0 10px; border-radius: 9px; font-weight: 600; }
@@ -553,9 +559,9 @@ a { color: inherit; }
 .life p { color: var(--muted); }
 .life .error { color: light-dark(#c22d0c, #ff8163); }
 .link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.life-grid { grid-area: grid; display: block; height: min(calc(100dvh - 102px), 820px); margin-right: 26px; }
+.life-grid { grid-area: grid; display: block; overflow: visible; height: min(calc(100dvh - 102px), 820px); margin-right: 26px; }
 .life-grid text { font: 500 14px var(--display); fill: var(--muted); }
-.life-all { fill: var(--line); }
+.life-all { fill: color-mix(in srgb, var(--ink) 13%, transparent); }
 .life-lived { fill: var(--accent); animation: live 1.8s 0.15s cubic-bezier(0.3, 0, 0.2, 1) backwards; }
 .life-now { fill: var(--ink); transform-box: fill-box; transform-origin: center; animation: appear 0.4s 1.8s backwards, beat 1.6s 2.2s ease-in-out infinite; }
 @keyframes live { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
@@ -580,7 +586,7 @@ a { color: inherit; }
 .poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .poster-text { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 9cqw; background: var(--c-sky); color: var(--on-c); text-align: left; line-height: 1.1; }
 .is-book .poster-text { background: var(--c-yellow); }
-.is-concert .poster-text { background: var(--c-pink); }
+.is-concert .poster-text { background: var(--c-violet); }
 .poster-text b { font: 600 14cqw/1.05 var(--display); overflow-wrap: anywhere; }
 .poster-text span { font-size: 8cqw; }
 .poster-card { display: grid; text-align: left; line-height: 1.25; min-width: 0; }
@@ -593,7 +599,7 @@ a { color: inherit; }
 .poster-add { aspect-ratio: 2 / 3; border: 1.5px dashed var(--muted); border-radius: 10px; color: var(--muted); display: grid; place-content: center; justify-items: center; gap: 4px; }
 .poster-add span { font: 300 44px/1 var(--display); }
 .poster-add:hover { color: var(--ink); border-color: var(--ink); }
-.shelf footer { margin-top: 48px; color: var(--muted); font-size: 13px; }
+.shelf footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; margin-top: 48px; color: var(--muted); font-size: 13px; }
 .search-bar { display: flex; align-items: center; gap: 10px; margin: -6px -8px 0 0; }
 .search-bar .big-input::-webkit-search-cancel-button { display: none; }
 .search-empty { display: flex; align-items: center; gap: 24px; padding: 8px 0 12px; color: var(--muted); font-size: 17px; }
@@ -623,7 +629,7 @@ a { color: inherit; }
 .details .actions .primary { padding: 0 22px; }
 
 /* ---------- Entrada ---------- */
-.login { min-height: 100dvh; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 24px; }
+.login { position: relative; min-height: 100dvh; display: grid; place-content: center; justify-items: start; gap: 12px; padding: 24px; }
 .login-year { display: grid; gap: clamp(4px, 0.8vw, 8px); margin-bottom: 20px; }
 .login-year div { display: flex; gap: clamp(4px, 0.8vw, 8px); }
 .login-year i { width: clamp(5px, 1.1vw, 12px); aspect-ratio: 1; border-radius: 35%; background: var(--line); }
@@ -645,9 +651,16 @@ a { color: inherit; }
   .top { grid-template-columns: 1fr auto; grid-template-areas: 'title pager' 'right right'; gap: 10px; padding-top: 14px; }
   .top .pager { grid-area: pager; margin-right: -10px; }
   .top-right { justify-self: stretch; }
-  .badge { flex: 1; }
-  /* No caben las tres con todo: sin conciertos no se nombran, y con ellos mandan las imágenes. */
-  .badge:not(.has-concerts) .is-concert, .badge.has-concerts .badge-stack ~ .badge-word { display: none; }
+  /* Siempre los tres, con la palabra bajo el número; el último póster, solo si hay sitio. */
+  .badge { flex: 1; min-width: 0; height: 44px; justify-content: space-between; gap: 6px; padding-inline: 12px; container-type: inline-size; }
+  .badge-part { display: grid; grid-template-columns: auto auto; gap: 3px 0; place-content: center start; justify-items: start; }
+  .badge b { grid-column: 2; font-size: 16px; }
+  .badge-word { grid-column: 2; font-size: 11px; line-height: 1; }
+  .badge-stack { grid-area: 1 / 1 / 3 / 2; margin: 0 5px 0 0; }
+  .badge-stack .poster { width: 18px; }
+  .badge-stack .poster:not(:last-child) { display: none; }
+  .badge-stack .poster:last-child { margin: 0; }
+  @container (max-width: 191px) { .badge-stack { display: none; } }
   .shelf-stats { flex-wrap: nowrap; justify-content: space-between; gap: 12px; }
   .shelf-stats button { flex-direction: column; gap: 6px; font-size: 15px; text-align: left; }
   .menu { top: 104px; }
@@ -681,14 +694,15 @@ a { color: inherit; }
   .life .dialog-body, .sheet .dialog-body { min-height: 100%; padding: calc(14px + env(safe-area-inset-top)) var(--gap) calc(16px + env(safe-area-inset-bottom)); }
   .life .dialog-body { height: 100%; grid-template: 'text domingo' auto 'grid grid' minmax(0, 1fr) / 1fr auto; gap: 0 8px; }
   .life-close { top: calc(8px + env(safe-area-inset-top)); right: 8px; }
-  .life-text { gap: 8px; padding: 6px 0 14px; }
+  .life-text { gap: 8px; padding: 6px 0 20px; }
   .life h2 { font-size: 20px; }
   .life h2 b { font-size: 62px; margin-left: -3px; }
   .life form.life-text { grid-column: 1 / -1; gap: 14px; padding-bottom: 24px; }
   .life form.life-text h2 { padding-right: 44px; font-size: 26px; }
   .life form ~ .domingo { display: none; }
-  /* Domingo se asoma por detrás de la cuadrícula. */
-  .life .domingo { width: 92px; height: 78px; overflow: hidden; }
+  /* De pie junto al texto, con los pies en su última línea y a ras de la cuadrícula. */
+  .life .domingo { width: 84px; margin-bottom: 20px; }
+  .life-grid text { font-size: 10px; }
   .life-grid { width: 100%; height: 100%; min-height: 380px; margin: 0; }
 
   .sheet .dialog-body, .sheet .search { display: flex; flex-direction: column; }

@@ -9,14 +9,13 @@ export function Badge({ media, today, onOpen }: { media: MediaItem[]; today: Dat
   const done = media
     .filter((item) => yearOf(item.finishedOn) === year && item.finishedOn <= today)
     .sort((a, b) => b.finishedOn.localeCompare(a.finishedOn))
-  const hasConcerts = done.some((item) => item.kind === 'concert')
   return (
-    <button className={`badge ${hasConcerts ? 'has-concerts' : ''}`} onClick={onOpen} title={`Tu estantería de ${year}`}>
+    <button className="badge" onClick={onOpen} title={`Tu estantería de ${year}`}>
       {KIND_LIST.map((kind) => {
         const items = done.filter((item) => item.kind === kind)
         const word = items.length === 1 ? KINDS[kind].one : KINDS[kind].many
         return (
-          <span key={kind} className={`badge-part is-${kind}`}>
+          <span key={kind} className="badge-part">
             {items.length > 0 && (
               <span className="badge-stack" aria-hidden>
                 {items.slice(0, 3).reverse().map((item) => <Poster key={item.id} item={item} />)}

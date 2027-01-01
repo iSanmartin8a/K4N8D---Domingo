@@ -42,6 +42,7 @@ create table public.media (
   year int,
   poster_url text check (poster_url ~ '^https://'),
   finished_on date not null,
+  start_time time,
   source_id text,
   created_at timestamptz not null default now()
 );

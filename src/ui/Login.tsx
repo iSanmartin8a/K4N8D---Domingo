@@ -3,6 +3,7 @@ import { daysInMonth, localKey, makeKey, yearOf } from '../dates.ts'
 import { startDemo } from '../store/demo.ts'
 import { supabase } from '../store/supabase.ts'
 import { Domingo } from './Domingo.tsx'
+import { Signature } from './Signature.tsx'
 
 export function Login() {
   const [error, setError] = useState(false)
@@ -47,6 +48,7 @@ export function Login() {
         </div>
         <Domingo />
       </div>
+      <Signature />
     </main>
   )
 }

@@ -3,7 +3,7 @@ import { addDays, dayOf, monthShort, toTime, weekdayShort } from '../dates.ts'
 import { useIsPhone } from '../hooks.ts'
 import { eventsByDay, layoutBars, layoutDay } from '../layout.ts'
 import type { DateKey } from '../types.ts'
-import { colorStyle, type ViewProps } from './view.ts'
+import { colorStyle, timeLabel, type ViewProps } from './view.ts'
 
 const HOUR = 52 // px, igual que --hour en styles.css
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour)
@@ -88,7 +88,7 @@ function WeekGrid({ days, isPicked, today, events, categories, minutes, onNew, o
                 }}
               >
                 <strong>{event.title}</strong>
-                {end - start >= 45 && <time>{toTime(start)} – {event.endTime}</time>}
+                {end - start >= 45 && <time>{timeLabel(event, toTime(start))}</time>}
               </button>
             ))}
             {day === today && <i className="now" style={{ top: (minutes / 60) * HOUR }} />}
@@ -118,7 +118,7 @@ function WeekList({ cursor, days, isPicked, today, events, categories, onNew, on
               {list.map((event) => (
                 <button key={event.id} className="row" style={colorStyle(event, categories)} onClick={() => onEdit(event)}>
                   <strong>{event.title}</strong>
-                  <time>{event.startTime ? `${event.startTime} – ${event.endTime}` : 'Todo el día'}</time>
+                  <time>{timeLabel(event)}</time>
                 </button>
               ))}
               <button className="row-new" onClick={() => onNew(day)} aria-label={`Nuevo evento, ${weekdayShort(day)} ${dayOf(day)}`}>+</button>

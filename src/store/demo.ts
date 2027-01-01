@@ -68,7 +68,7 @@ export function samples(today: string) {
     const date = addDays(today, -ago)
     // En enero, lo más reciente se queda en este año para que la insignia no salga vacía.
     const finishedOn = (i < 3 || kind === 'concert') && yearOf(date) < yearOf(today) ? `${yearOf(today)}-01-01` : date
-    return { id: `demo-m${i}`, kind, title, creator, year, posterUrl, finishedOn, sourceId: null }
+    return { id: `demo-m${i}`, kind, title, creator, year, posterUrl, finishedOn, startTime: kind === 'concert' ? '21:00' : null, sourceId: null }
   })
   return { categories, events, media }
 }

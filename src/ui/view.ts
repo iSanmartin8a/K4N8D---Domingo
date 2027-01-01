@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { isConcert } from '../concerts.ts'
 import type { NewEvent, OpenDay } from '../App.tsx'
 import { colorVar, type CalendarEvent, type Category, type DateKey } from '../types.ts'
 
@@ -17,3 +18,9 @@ export const colorOf = (event: CalendarEvent, categories: Category[]) =>
 
 export const colorStyle = (event: CalendarEvent, categories: Category[]) =>
   ({ '--c': colorOf(event, categories) }) as CSSProperties
+
+/** De un concierto se sabe cuándo empieza y dónde, no cuándo acaba. */
+export const timeLabel = (event: CalendarEvent, start = event.startTime) => {
+  if (isConcert(event)) return [start, event.notes].filter(Boolean).join(' · ') || 'Concierto'
+  return start ? `${start} – ${event.endTime}` : 'Todo el día'
+}

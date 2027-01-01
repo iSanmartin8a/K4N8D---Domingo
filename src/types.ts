@@ -27,6 +27,8 @@ export type MediaItem = {
   posterUrl: string | null
   /** Un concierto puede estar por venir. */
   finishedOn: DateKey
+  /** 'HH:MM', solo en conciertos y si se sabe. */
+  startTime: string | null
   sourceId: string | null
 }
 

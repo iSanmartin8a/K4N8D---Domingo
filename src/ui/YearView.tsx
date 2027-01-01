@@ -209,7 +209,8 @@ export function YearView({ cursor, today, events, categories, media, onOpen, onN
           key={picked.day}
           {...picked}
           events={byDay.get(picked.day) ?? []}
-          media={media.filter((item) => item.finishedOn === picked.day)}
+          // Los conciertos ya están entre los eventos.
+          media={media.filter((item) => item.finishedOn === picked.day && item.kind !== 'concert')}
           categories={categories}
           onEdit={onEdit}
           onNew={() => onNew(picked.day)}

@@ -17,7 +17,7 @@ Lo guardado en modo local no se traspasa a la cuenta.
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega `supabase/schema.sql` entero y ejecútalo.
-   Si ya lo tenías de antes, ejecuta solo `supabase/2027-01-conciertos.sql`.
+   Si ya lo tenías de antes, ejecuta solo los archivos `supabase/2027-01-*.sql`.
 3. Copia `.env.example` como `.env.local` y pon la URL del proyecto y la clave *publishable*.
 
 ## 2. Entrar con Google

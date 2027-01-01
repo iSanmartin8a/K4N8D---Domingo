@@ -3,7 +3,7 @@ import { dayLong } from '../dates.ts'
 import type { CalendarEvent, Category, DateKey, MediaItem } from '../types.ts'
 import { Domingo } from './Domingo.tsx'
 import { Poster } from './Poster.tsx'
-import { colorStyle } from './view.ts'
+import { colorStyle, timeLabel } from './view.ts'
 
 type Props = {
   day: DateKey
@@ -52,16 +52,13 @@ export function DayPopover({ day, anchor, events, media, categories, onEdit, onN
       {sorted.map((event) => (
         <button key={event.id} className="row" style={colorStyle(event, categories)} onClick={() => onEdit(event)}>
           <strong>{event.title}</strong>
-          <time>{event.startTime ? `${event.startTime} – ${event.endTime}` : 'Todo el día'}</time>
+          <time>{timeLabel(event)}</time>
         </button>
       ))}
       {media.map((item) => (
         <div key={item.id} className="day-popover-media">
           <Poster item={item} />
-          <span>
-            {item.title}
-            {item.kind === 'concert' && item.creator && <small>{item.creator}</small>}
-          </span>
+          <span>{item.title}</span>
         </div>
       ))}
       {events.length + media.length === 0 && (

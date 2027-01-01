@@ -6,6 +6,7 @@ import type { Data } from '../useData.ts'
 import { Celebration, Domingo } from './Domingo.tsx'
 import { MediaDialog } from './MediaDialog.tsx'
 import { Poster } from './Poster.tsx'
+import { Signature } from './Signature.tsx'
 
 type Props = { data: Data; today: DateKey; onClose: () => void }
 
@@ -28,9 +29,9 @@ export function Shelf({ data, today, onClose }: Props) {
   const count = (which: MediaKind) => ofYear.filter((item) => item.kind === which && item.finishedOn <= today).length
   const lastYear = Math.max(yearOf(today), ...data.media.map((item) => yearOf(item.finishedOn)))
   const words = KINDS[kind]
-  const whenLabel = (date: DateKey) => {
+  const whenLabel = ({ finishedOn: date, startTime }: MediaItem) => {
     const days = diffDays(today, date)
-    return days <= 0 ? dayShort(date) : `${dayShort(date)} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
+    return days <= 0 ? dayShort(date) : `${dayShort(date)}${startTime ? `, ${startTime}` : ''} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
   }
 
   const celebration = (item: MediaItem) => {
@@ -71,7 +72,7 @@ export function Shelf({ data, today, onClose }: Props) {
             <Poster item={item} />
             <strong>{item.title}</strong>
             {item.kind === 'concert' && item.creator && <em>{item.creator}</em>}
-            <span>{whenLabel(item.finishedOn)}</span>
+            <span>{whenLabel(item)}</span>
           </button>
         ))}
         {items.length === 0 && (
@@ -86,10 +87,13 @@ export function Shelf({ data, today, onClose }: Props) {
       </main>
 
       <footer>
-        Imágenes de <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>,{' '}
-        <a href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a> y{' '}
-        <a href="https://www.deezer.com" target="_blank" rel="noreferrer">Deezer</a>. This product uses the TMDB
-        API but is not endorsed or certified by TMDB.
+        <p>
+          Imágenes de <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">TMDB</a>,{' '}
+          <a href="https://openlibrary.org" target="_blank" rel="noreferrer">Open Library</a> y{' '}
+          <a href="https://www.deezer.com" target="_blank" rel="noreferrer">Deezer</a>. This product uses the TMDB
+          API but is not endorsed or certified by TMDB.
+        </p>
+        <Signature />
       </footer>
 
       {dialog && (
