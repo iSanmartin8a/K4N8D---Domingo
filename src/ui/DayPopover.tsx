@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { dayLong } from '../dates.ts'
 import type { CalendarEvent, Category, DateKey, MediaItem } from '../types.ts'
 import { Domingo } from './Domingo.tsx'
@@ -20,7 +20,7 @@ type Props = {
 
 const MARGIN = 10
 
-/** Lo que hay en un día, sin salir de la vista. Se cierra con Esc o pulsando fuera. */
+/** Lo que hay en un día, sin salir de la vista. Se cierra con Esc, al pulsar fuera, al desplazar la página o al perder el foco. */
 export function DayPopover({ day, anchor, events, media, categories, onEdit, onNew, onWeek, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const sorted = [...events].sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
@@ -35,8 +35,27 @@ export function DayPopover({ day, anchor, events, media, categories, onEdit, onN
     const left = cell.left + cell.width / 2 - width / 2
     popover.style.top = `${Math.max(MARGIN, top)}px`
     popover.style.left = `${Math.max(MARGIN, Math.min(left, innerWidth - width - MARGIN))}px`
-    popover.focus()
+    popover.focus({ preventScroll: true })
   }, [anchor])
+
+  useEffect(() => {
+    const popover = ref.current!
+    const controller = new AbortController()
+    const { signal } = controller
+    const close = () => popover.hidePopover()
+    // En captura, para enterarse también de lo que se desplaza dentro de la página.
+    // La rueda cuenta aparte: en escritorio el año cabe entero y no hay nada que desplazar.
+    for (const type of ['scroll', 'wheel'])
+      document.addEventListener(type, (event) => {
+        if (!popover.contains(event.target as Node)) close()
+      }, { signal, capture: true, passive: true })
+    // Sin destino no se cierra: Safari no da el foco a los botones al pulsarlos.
+    popover.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && !popover.contains(event.relatedTarget as Node)) close()
+    }, { signal })
+    addEventListener('blur', close, { signal })
+    return () => controller.abort()
+  }, [])
 
   return (
     <div
