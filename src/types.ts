@@ -1,0 +1,37 @@
+/** Fecha civil, 'YYYY-MM-DD'. Se compara bien como texto. */
+export type DateKey = string
+
+export type Category = { id: string; name: string; color: string }
+
+export type CalendarEvent = {
+  id: string
+  categoryId: string | null
+  title: string
+  notes: string
+  startDate: DateKey
+  /** Inclusiva. */
+  endDate: DateKey
+  /** 'HH:MM'. Las dos horas son null en los eventos de todo el día. */
+  startTime: string | null
+  endTime: string | null
+}
+
+export type MediaKind = 'movie' | 'book'
+
+export type MediaItem = {
+  id: string
+  kind: MediaKind
+  title: string
+  creator: string | null
+  year: number | null
+  posterUrl: string | null
+  finishedOn: DateKey
+  sourceId: string | null
+}
+
+export type View = 'week' | 'month' | 'year'
+
+/** Claves de la paleta; los tonos están en styles.css (--c-*). */
+export const COLORS = ['coral', 'orange', 'yellow', 'lime', 'green', 'teal', 'sky', 'blue', 'violet', 'pink']
+export const colorVar = (color: string | undefined) =>
+  color && COLORS.includes(color) ? `var(--c-${color})` : 'var(--c-none)'

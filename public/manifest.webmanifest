@@ -1,0 +1,13 @@
+{
+  "name": "Domingo",
+  "short_name": "Domingo",
+  "lang": "es",
+  "start_url": "/domingo",
+  "display": "standalone",
+  "background_color": "#121417",
+  "theme_color": "#121417",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
