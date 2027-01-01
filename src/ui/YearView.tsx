@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useMemo, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
-import { dayLong, dayOf, daysBetween, daysInMonth, makeKey, monthName, monthShort, weekdayOf, yearOf } from '../dates.ts'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { dayLong, dayOf, daysBetween, daysInMonth, makeKey, monthName, monthOf, monthShort, weekdayOf, yearOf } from '../dates.ts'
+import { useIsPhone } from '../hooks.ts'
 import { eventsByDay } from '../layout.ts'
 import type { DateKey, MediaItem } from '../types.ts'
 import { DayPopover } from './DayPopover.tsx'
 import { colorOf, type ViewProps } from './view.ts'
 
+const HOLD = 320 // ms
 const COLUMNS = 37 // 31 días más un desfase máximo de 6
 
 /** Franjas iguales, una por categoría (hasta 3). */
@@ -21,14 +23,25 @@ type Props = ViewProps & { media: MediaItem[]; onOpenDays: (days: DateKey[]) => 
 
 /**
  * El año entero en una lámina: cada mes es una fila y los días de la semana
- * caen siempre en la misma columna. En el móvil la lámina se gira (CSS).
- * Arrastrar abre un rango de días; con ⌘ o Ctrl se van sumando días sueltos.
+ * caen siempre en la misma columna. En el móvil son doce meses pequeños.
+ * Con ratón, arrastrar abre un rango y ⌘ o Ctrl suman días sueltos. Con el dedo,
+ * mantener pulsado empieza a elegir: se puede arrastrar o ir tocando más días.
  */
 export function YearView({ cursor, today, events, categories, media, onOpen, onNew, onEdit, onOpenDays }: Props) {
   const [picked, setPicked] = useState<{ day: DateKey; anchor: HTMLElement } | null>(null)
   const year = yearOf(cursor)
   const byDay = useMemo(() => eventsByDay(events, makeKey(year, 1, 1), makeKey(year, 12, 31)), [events, year])
   const [selection, setSelection] = useState<ReadonlySet<DateKey>>(new Set())
+  const isPhone = useIsPhone()
+  const root = useRef<HTMLDivElement>(null)
+  // Mantener pulsado acaba en un clic que no debe abrir el día.
+  const held = useRef(false)
+  const toggle = (day: DateKey) =>
+    setSelection((current) => {
+      const next = new Set(current)
+      if (!next.delete(day)) next.add(day)
+      return next
+    })
   const openSelection = () => onOpenDays([...selection].sort())
 
   useEffect(() => {
@@ -44,9 +57,47 @@ export function YearView({ cursor, today, events, categories, media, onOpen, onN
     return () => document.removeEventListener('keydown', onKey)
   })
 
+  useLayoutEffect(() => {
+    if (isPhone) root.current!.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' })
+  }, [isPhone])
+
+  /** Con el dedo: un toque abre el día y arrastrar desplaza; solo se elige tras mantener pulsado. */
+  function startHold(event: ReactPointerEvent, start: DateKey) {
+    const { clientX, clientY } = event
+    const base = selection
+    let current = start
+    const controller = new AbortController()
+    const { signal } = controller
+    const timer = setTimeout(() => {
+      held.current = true
+      navigator.vibrate?.(12)
+      setSelection(new Set([...base, start]))
+    }, HOLD)
+    const stop = () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+    addEventListener('pointermove', (move) => {
+      if (!held.current) {
+        if (Math.hypot(move.clientX - clientX, move.clientY - clientY) > 8) stop()
+        return
+      }
+      const day = dayAt(move.clientX, move.clientY)
+      if (!day || day === current) return
+      current = day
+      setSelection(new Set([...base, ...daysBetween(start, day)]))
+    }, { signal })
+    // Mientras se elige, la página no se desplaza.
+    document.addEventListener('touchmove', (move) => held.current && move.preventDefault(), { signal, passive: false })
+    addEventListener('pointerup', stop, { signal })
+    addEventListener('pointercancel', stop, { signal })
+  }
+
   function startDrag(event: ReactPointerEvent) {
     const start = dayAt(event.clientX, event.clientY)
+    held.current = false
     if (event.button !== 0 || !event.isPrimary || !start) return
+    if (event.pointerType === 'touch') return startHold(event, start)
     const adding = event.metaKey || event.ctrlKey
     const base = adding ? selection : new Set<DateKey>()
     let current = start
@@ -79,57 +130,73 @@ export function YearView({ cursor, today, events, categories, media, onOpen, onN
   }
 
 
+  const dayButton = (day: DateKey, style: CSSProperties) => {
+    const list = byDay.get(day) ?? []
+    return (
+      <button
+        key={day}
+        data-day={day}
+        tabIndex={-1}
+        className={`year-day ${weekdayOf(day) > 4 ? 'is-weekend' : ''} ${list.length ? 'is-busy' : ''} ${day === today ? 'is-today' : ''} ${selection.has(day) ? 'is-selected' : ''}`}
+        style={{ ...style, ...(list.length && { background: fill(list.map((event) => colorOf(event, categories))) }) }}
+        aria-label={dayLong(day)}
+        title={isPhone ? undefined : [dayLong(day), ...list.map((event) => `· ${event.title}`)].join('\n')}
+        onClick={(event) => {
+          if (held.current || event.metaKey || event.ctrlKey) return
+          if (isPhone && selection.size) toggle(day)
+          else setPicked({ day, anchor: event.currentTarget })
+        }}
+      >
+        {dayOf(day)}
+      </button>
+    )
+  }
+  const months = Array.from({ length: 12 }, (_, i) => makeKey(year, i + 1, 1))
+  const monthDays = (first: DateKey) =>
+    Array.from({ length: daysInMonth(year, monthOf(first)) }, (_, i) => makeKey(year, monthOf(first), i + 1))
+
   return (
     <div
-      className={`year ${selection.size ? 'is-selecting' : ''}`}
+      ref={root}
+      className={`${isPhone ? 'year-phone' : 'year'} ${selection.size ? 'is-selecting' : ''}`}
       onPointerDown={startDrag}
-      // En Mac, Ctrl + clic abriría el menú contextual.
-      onContextMenu={(event) => event.ctrlKey && event.preventDefault()}
+      // En Mac, Ctrl + clic abriría el menú contextual; en Android, mantener pulsado.
+      onContextMenu={(event) => (event.ctrlKey || isPhone) && event.preventDefault()}
     >
-      {Array.from({ length: COLUMNS }, (_, i) => (
-        <span key={i} className={`year-weekday ${i % 7 > 4 ? 'is-weekend' : ''}`} style={{ '--d': i + 2, '--m': 1 } as CSSProperties} aria-hidden>
-          {'LMXJVSD'[i % 7]}
-        </span>
-      ))}
-      {Array.from({ length: 12 }, (_, index) => {
-        const month = index + 1
-        const first = makeKey(year, month, 1)
-        const offset = weekdayOf(first)
-        return (
-          <Fragment key={month}>
-            <button
-              className={`year-month ${today.startsWith(first.slice(0, 7)) ? 'is-current' : ''}`}
-              style={{ '--d': 1, '--m': month + 1 } as CSSProperties}
-              aria-label={`Ver ${monthName(first)}`}
-              onClick={() => onOpen('month', first)}
-            >
-              {monthShort(first)}
-            </button>
-            {Array.from({ length: daysInMonth(year, month) }, (_, i) => {
-              const day = makeKey(year, month, i + 1)
-              const list = byDay.get(day) ?? []
-              return (
-                <button
-                  key={day}
-                  data-day={day}
-                  tabIndex={-1}
-                  className={`year-day ${weekdayOf(day) > 4 ? 'is-weekend' : ''} ${list.length ? 'is-busy' : ''} ${day === today ? 'is-today' : ''} ${selection.has(day) ? 'is-selected' : ''}`}
-                  style={{
-                    '--d': i + offset + 2,
-                    '--m': month + 1,
-                    ...(list.length && { background: fill(list.map((event) => colorOf(event, categories))) }),
-                  } as CSSProperties}
-                  aria-label={dayLong(day)}
-                  title={[dayLong(day), ...list.map((event) => `· ${event.title}`)].join('\n')}
-                  onClick={(e) => !e.metaKey && !e.ctrlKey && setPicked({ day, anchor: e.currentTarget })}
-                >
-                  {dayOf(day)}
+      {isPhone
+        ? months.map((first) => {
+            const isCurrent = today.startsWith(first.slice(0, 7))
+            return (
+              <section key={first} className={isCurrent ? 'is-current' : ''}>
+                <button className="year-month" aria-label={`Ver ${monthName(first)}`} onClick={() => onOpen('month', first)}>
+                  {monthName(first)}
                 </button>
-              )
-            })}
-          </Fragment>
-        )
-      })}
+                <div>{monthDays(first).map((day, i) => dayButton(day, i ? {} : { gridColumn: weekdayOf(day) + 1 }))}</div>
+              </section>
+            )
+          })
+        : (
+          <>
+            {Array.from({ length: COLUMNS }, (_, i) => (
+              <span key={i} className={`year-weekday ${i % 7 > 4 ? 'is-weekend' : ''}`} style={{ gridArea: `1 / ${i + 2}` }} aria-hidden>
+                {'LMXJVSD'[i % 7]}
+              </span>
+            ))}
+            {months.map((first, index) => (
+              <Fragment key={first}>
+                <button
+                  className={`year-month ${today.startsWith(first.slice(0, 7)) ? 'is-current' : ''}`}
+                  style={{ gridArea: `${index + 2} / 1` }}
+                  aria-label={`Ver ${monthName(first)}`}
+                  onClick={() => onOpen('month', first)}
+                >
+                  {monthShort(first)}
+                </button>
+                {monthDays(first).map((day, i) => dayButton(day, { gridArea: `${index + 2} / ${i + weekdayOf(first) + 2}` }))}
+              </Fragment>
+            ))}
+          </>
+        )}
       {selection.size > 0 && (
         <div className="selection" role="status">
           <span><b>{selection.size}</b> {selection.size === 1 ? 'día' : 'días'}</span>

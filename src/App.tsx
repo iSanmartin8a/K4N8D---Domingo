@@ -16,6 +16,7 @@ import {
   yearOf,
 } from './dates.ts'
 import { useIsPhone, useNow, useStored } from './hooks.ts'
+import { endDemo, isDemo } from './store/demo.ts'
 import { supabase } from './store/supabase.ts'
 import type { CalendarEvent, DateKey, View } from './types.ts'
 import { Badge } from './ui/Badge.tsx'
@@ -59,7 +60,7 @@ export function App({ user }: Props) {
   const [cursor, setCursor] = useState(today)
   const [shelfOpen, setShelfOpen] = useState(false)
   const [lifeOpen, setLifeOpen] = useState(false)
-  const [localBirthdate, setLocalBirthdate] = useStored<DateKey | null>('birthdate', null)
+  const [localBirthdate, setLocalBirthdate] = useStored<DateKey | null>(isDemo ? 'demo:birthdate' : 'birthdate', null)
   const [editing, setEditing] = useState<{ event: CalendarEvent; isNew: boolean } | null>(null)
   // Días elegidos en la vista anual; null = la semana del cursor.
   const [picked, setPicked] = useState<DateKey[] | null>(null)
@@ -182,6 +183,11 @@ export function App({ user }: Props) {
 
   return (
     <div className="app">
+      {isDemo && (
+        <p className="demo">
+          Estás en la demo: solo se guarda en este navegador. <button onClick={endDemo}>Salir</button>
+        </p>
+      )}
       <header className="top">
         <h1 className={`title title-${view}`}>
           {title[0]} {title[1] && <span>{title[1]}</span>}
@@ -199,7 +205,7 @@ export function App({ user }: Props) {
         </nav>
         {!isPhone && switcher}
         <div className="top-right">
-          <Badge media={data.media} year={yearOf(today)} onOpen={() => setShelfOpen(true)} />
+          <Badge media={data.media} today={today} onOpen={() => setShelfOpen(true)} />
           <LifeButton onOpen={() => setLifeOpen(true)} />
           <ThemeButton />
           {!isPhone && addButton}

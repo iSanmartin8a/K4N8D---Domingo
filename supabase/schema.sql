@@ -36,7 +36,7 @@ create table public.events (
 create table public.media (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('movie', 'book')),
+  kind text not null check (kind in ('movie', 'book', 'concert')),
   title text not null check (char_length(btrim(title)) between 1 and 300),
   creator text,
   year int,

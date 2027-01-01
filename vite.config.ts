@@ -1,13 +1,14 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { GET as artists } from './api/artists.ts'
 import { GET as movies } from './api/movies.ts'
 
-// En producción Vercel sirve api/movies.ts; en desarrollo lo hace Vite.
+// En producción Vercel sirve la carpeta api; en desarrollo lo hace Vite.
 const localApi = (): Plugin => ({
   name: 'local-api',
   configureServer(server) {
-    server.middlewares.use('/api/movies', async (req, res) => {
-      const response = await movies(
+    for (const [path, get] of Object.entries({ movies, artists })) server.middlewares.use(`/api/${path}`, async (req, res) => {
+      const response = await get(
         new Request(new URL(req.originalUrl ?? '/', 'http://localhost'), {
           headers: { authorization: req.headers.authorization ?? '' },
         }),

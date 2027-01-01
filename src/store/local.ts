@@ -1,11 +1,12 @@
+import { localPrefix } from './demo.ts'
 import type { Store } from './index.ts'
 
 // Modo local: todo en localStorage, para usar o probar la app sin cuentas.
 // El prefijo «almanaque:» es el primer nombre de la app: cambiarlo perdería lo guardado.
 type Row = { id: string }
 const read = <T extends Row>(table: string): T[] =>
-  JSON.parse(localStorage.getItem(`almanaque:${table}`) ?? '[]')
-const write = (table: string, rows: Row[]) => localStorage.setItem(`almanaque:${table}`, JSON.stringify(rows))
+  JSON.parse(localStorage.getItem(localPrefix + table) ?? '[]')
+const write = (table: string, rows: Row[]) => localStorage.setItem(localPrefix + table, JSON.stringify(rows))
 
 const save = async (table: string, row: Row) => {
   const rows = read(table)

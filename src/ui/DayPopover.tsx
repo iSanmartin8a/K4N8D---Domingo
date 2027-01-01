@@ -58,7 +58,10 @@ export function DayPopover({ day, anchor, events, media, categories, onEdit, onN
       {media.map((item) => (
         <div key={item.id} className="day-popover-media">
           <Poster item={item} />
-          <span>{item.title}</span>
+          <span>
+            {item.title}
+            {item.kind === 'concert' && item.creator && <small>{item.creator}</small>}
+          </span>
         </div>
       ))}
       {events.length + media.length === 0 && (

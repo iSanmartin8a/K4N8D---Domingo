@@ -1,7 +1,7 @@
 # Domingo
 
 Calendario minimalista (semana, mes y año) con categorías y una estantería de
-pelis vistas y libros leídos. React + Vite, Supabase y Vercel.
+pelis vistas, libros leídos y conciertos. React + Vite, Supabase y Vercel.
 
 ```bash
 npm install
@@ -17,6 +17,7 @@ Lo guardado en modo local no se traspasa a la cuenta.
 
 1. Crea un proyecto en [supabase.com](https://supabase.com).
 2. En **SQL Editor**, pega `supabase/schema.sql` entero y ejecútalo.
+   Si ya lo tenías de antes, ejecuta solo `supabase/2027-01-conciertos.sql`.
 3. Copia `.env.example` como `.env.local` y pon la URL del proyecto y la clave *publishable*.
 
 ## 2. Entrar con Google
@@ -31,7 +32,8 @@ Lo guardado en modo local no se traspasa a la cuenta.
 ## 3. Buscar pelis
 
 Pide una clave gratuita en [TMDB](https://www.themoviedb.org/settings/api) y copia el
-**token de acceso de lectura** en `TMDB_TOKEN`. Los libros usan Open Library, sin clave.
+**token de acceso de lectura** en `TMDB_TOKEN`. Los libros usan Open Library y los
+conciertos, Deezer (`api/artists.ts`), ambos sin clave.
 
 ## 4. Publicar
 
@@ -47,6 +49,7 @@ esa ruta aquí. Por eso la compilación lleva el prefijo `/domingo/` y `vercel.j
 
 En el año: clic para ver un día, arrastrar para abrir un rango y `⌘` o `Ctrl` + clic
 para juntar días sueltos (`Intro` los abre, `Esc` los quita).
+En el móvil, mantén pulsado un día y arrastra, o ve tocando más.
 
 ## Estructura
 
@@ -55,5 +58,6 @@ para juntar días sueltos (`Intro` los abre, `Esc` los quita).
 | `src/store/` | Dónde se guarda: `cloud.ts` (Supabase) o `local.ts` (navegador) |
 | `src/dates.ts`, `src/layout.ts` | Fechas y colocación de eventos, sin interfaz |
 | `src/ui/` | Vistas, diálogos y estantería |
+| `src/store/demo.ts` | «Probar sin cuenta»: modo local con datos de ejemplo |
 | `api/movies.ts` | Busca en TMDB sin exponer el token |
 | `supabase/schema.sql` | Tablas, permisos por cuenta y pósters |

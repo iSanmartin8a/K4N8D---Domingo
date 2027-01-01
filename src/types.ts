@@ -16,7 +16,7 @@ export type CalendarEvent = {
   endTime: string | null
 }
 
-export type MediaKind = 'movie' | 'book'
+export type MediaKind = 'movie' | 'book' | 'concert'
 
 export type MediaItem = {
   id: string
@@ -25,6 +25,7 @@ export type MediaItem = {
   creator: string | null
   year: number | null
   posterUrl: string | null
+  /** Un concierto puede estar por venir. */
   finishedOn: DateKey
   sourceId: string | null
 }

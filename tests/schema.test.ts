@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { before, test } from 'node:test'
+import { after, before, test } from 'node:test'
 import { PGlite } from '@electric-sql/pglite'
 
+// Va con --single-threaded (package.json): si no, Node 23 se bloquea al compilar el WebAssembly.
 // Ejecuta el esquema real en un Postgres embebido, con lo mínimo de Supabase simulado.
 const ANA = '00000000-0000-0000-0000-00000000000a'
 const BEA = '00000000-0000-0000-0000-00000000000b'
 const db = new PGlite()
+after(() => db.close())
 
 async function as<T = Record<string, unknown>>(user: string, sql: string, params: unknown[] = []) {
   return db.transaction(async (tx) => {
@@ -74,4 +76,16 @@ test('los pósters solo se suben a la carpeta propia', async () => {
   await as(ANA, upload, [`${ANA}/a.jpg`])
   await assert.rejects(as(BEA, upload, [`${ANA}/b.jpg`]), /row-level security/)
   assert.deepEqual(await as(BEA, 'delete from storage.objects returning name'), [])
+})
+
+test('la migración de conciertos actualiza una base antigua sin perder nada', async () => {
+  const insert = `insert into media (kind, title, finished_on) values ($1, 'x', '2027-01-01')`
+  await db.exec(`alter table media drop constraint media_kind_check;
+    alter table media add constraint media_kind_check check (kind in ('movie', 'book'))`)
+  await as(ANA, insert, ['movie'])
+  await assert.rejects(as(ANA, insert, ['concert']), /check constraint/)
+  await db.exec(await readFile(new URL('../supabase/2027-01-conciertos.sql', import.meta.url), 'utf8'))
+  await as(ANA, insert, ['concert'])
+  await assert.rejects(as(ANA, insert, ['otra']), /check constraint/)
+  assert.equal((await as(ANA, 'select * from media')).length, 2)
 })

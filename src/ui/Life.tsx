@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { addMonths, lifeWeeks, LIFE_YEARS, YEAR_WEEKS } from '../dates.ts'
 import type { DateKey } from '../types.ts'
-import { Dialog, useSubmit } from './Dialog.tsx'
+import { CloseButton, Dialog, useSubmit } from './Dialog.tsx'
 import { Domingo } from './Domingo.tsx'
 
 const WEEKS = LIFE_YEARS * YEAR_WEEKS
@@ -50,43 +50,38 @@ export function LifeDialog({ birthdate, today, onSave, onClose }: Props) {
 
   return (
     <Dialog label="Tu vida en semanas" className="life" onClose={onClose}>
-      <div className="life-text">
-        <Domingo />
-        {editing || !birthdate ? (
-          <form onSubmit={submit(() => onSave(draft))}>
-            <h2>Tu vida en semanas</h2>
-            <p>Cada cuadradito es una semana y cada fila, un año. Cien filas, cien años.</p>
-            <label>
-              ¿Cuándo naciste?
-              <input
-                type="date"
-                required
-                autoFocus
-                min={addMonths(today, -12 * LIFE_YEARS)}
-                max={today}
-                value={draft}
-                onChange={(event) => setDraft(event.target.value)}
-              />
-            </label>
-            {error && <p className="error" role="alert">{error}</p>}
-            <div className="actions">
-              <button type="button" onClick={() => (birthdate ? setEditing(false) : onClose())}>Cancelar</button>
-              <button className="primary" disabled={busy}>{busy ? 'Guardando…' : 'Ver mi vida'}</button>
-            </div>
-          </form>
-        ) : (
-          <>
-            <h2><b>{number.format(left)}</b> domingos te quedan hasta los cien.</h2>
-            <p>
-              Has vivido {number.format(lived)} semanas, el {Math.floor((lived / WEEKS) * 100)} % del camino. Aprovecha esta.
-            </p>
-            <div className="actions">
-              <button type="button" onClick={() => setEditing(true)}>Cambiar fecha</button>
-              <button type="button" className="primary" onClick={onClose}>Cerrar</button>
-            </div>
-          </>
-        )}
-      </div>
+      <div className="life-close"><CloseButton onClose={onClose} /></div>
+      {editing || !birthdate ? (
+        <form className="life-text" onSubmit={submit(() => onSave(draft))}>
+          <h2>Tu vida en semanas</h2>
+          <p>Cada fila es un año y cada cuadradito, una semana. Cien años de un vistazo.</p>
+          <label>
+            ¿Cuándo naciste?
+            <input
+              type="date"
+              required
+              min={addMonths(today, -12 * LIFE_YEARS)}
+              max={today}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </label>
+          {error && <p className="error" role="alert">{error}</p>}
+          <div className="actions">
+            {birthdate && <button type="button" onClick={() => setEditing(false)}>Cancelar</button>}
+            <button className="primary" disabled={busy}>{busy ? 'Guardando…' : 'Ver mi vida'}</button>
+          </div>
+        </form>
+      ) : (
+        <div className="life-text">
+          <h2><b>{number.format(left)}</b> domingos te quedan hasta los cien</h2>
+          <p>
+            Llevas {number.format(lived)} semanas, el {Math.floor((lived / WEEKS) * 100)} %.{' '}
+            <button type="button" className="link" onClick={() => setEditing(true)}>Cambiar fecha</button>
+          </p>
+        </div>
+      )}
+      <Domingo />
       <svg
         className="life-grid"
         viewBox={`-26 0 ${YEAR_WEEKS * CELL + 26} ${LIFE_YEARS * CELL}`}

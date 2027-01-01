@@ -1,3 +1,4 @@
+import { isDemo } from './store/demo.ts'
 import { supabase } from './store/supabase.ts'
 import type { MediaKind } from './types.ts'
 
@@ -10,8 +11,11 @@ export type SearchResult = {
 }
 
 export class MissingTokenError extends Error {}
+/** La búsqueda de pelis gasta un token privado: solo responde a quien tiene cuenta. */
+export class DemoError extends Error {}
 
 async function searchMovies(query: string, signal: AbortSignal): Promise<SearchResult[]> {
+  if (isDemo) throw new DemoError()
   const session = (await supabase?.auth.getSession())?.data.session
   const response = await fetch(`${import.meta.env.BASE_URL}api/movies?${new URLSearchParams({ q: query })}`, {
     signal,
@@ -54,5 +58,11 @@ async function searchBooks(query: string, signal: AbortSignal): Promise<SearchRe
   })
 }
 
-export const search = (kind: MediaKind, query: string, signal: AbortSignal) =>
-  kind === 'movie' ? searchMovies(query, signal) : searchBooks(query, signal)
+async function searchArtists(query: string, signal: AbortSignal): Promise<SearchResult[]> {
+  const response = await fetch(`${import.meta.env.BASE_URL}api/artists?${new URLSearchParams({ q: query })}`, { signal })
+  if (!response.ok) throw new Error(`Búsqueda de artistas: ${response.status}`)
+  return (await response.json()).results
+}
+
+const SEARCHES = { movie: searchMovies, book: searchBooks, concert: searchArtists }
+export const search = (kind: MediaKind, query: string, signal: AbortSignal) => SEARCHES[kind](query, signal)
