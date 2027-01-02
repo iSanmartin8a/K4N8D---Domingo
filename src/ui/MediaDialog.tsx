@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { addDays, dayShort, yearOf } from '../dates.ts'
 import { KINDS } from '../kinds.ts'
+import { keepsFavorite } from '../shelf.ts'
 import { DemoError, MissingTokenError, search, type SearchResult } from '../search.ts'
 import type { DateKey, MediaItem, MediaKind } from '../types.ts'
 import type { Data } from '../useData.ts'
@@ -204,7 +205,7 @@ function Details({ draft, setDraft, original, today, data, onAdded, onBack, onCl
             title,
             creator: draft.creator?.trim() || null,
             // La estrella se guarda aparte, mientras la ficha está abierta.
-            favorite: data.media.find(({ id }) => id === draft.id)?.favorite ?? false,
+            favorite: keepsFavorite(draft, data.media),
           },
           upload?.blob ?? null,
           original?.posterUrl ?? null,

@@ -26,9 +26,7 @@ export function Shelf({ data, today, onClose }: Props) {
   const words = KINDS[kind]
   const whenLabel = ({ finishedOn: date, startTime }: MediaItem) => {
     const days = diffDays(today, date)
-    // Una favorita puede ser de otro año.
-    const day = yearOf(date) === year ? dayShort(date) : `${dayShort(date)} ${yearOf(date)}`
-    return days <= 0 ? day : `${day}${startTime ? `, ${startTime}` : ''} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
+    return days <= 0 ? dayShort(date) : `${dayShort(date)}${startTime ? `, ${startTime}` : ''} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
   }
 
   const celebration = (item: MediaItem) => {

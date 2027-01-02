@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { yearOf } from '../dates.ts'
 import { KINDS } from '../kinds.ts'
 import { favoritesOf, MAX_FAVORITES } from '../shelf.ts'
 import type { MediaItem } from '../types.ts'
@@ -8,12 +9,13 @@ import { Poster } from './Poster.tsx'
 
 type Props = { item: MediaItem; data: Data; withLabel?: boolean }
 
-/** Estrella que guarda al momento. Si ya hay cinco, pregunta cuál dejar. */
+/** Estrella que guarda al momento. Si su año ya tiene cinco, pregunta cuál dejar. */
 export function FavoriteButton({ item, data, withLabel = false }: Props) {
   const [choosing, setChoosing] = useState(false)
   const { busy, error, run } = useSubmit(() => setChoosing(false))
   const words = KINDS[item.kind]
-  const favorites = favoritesOf(data.media, item.kind)
+  const year = yearOf(item.finishedOn)
+  const favorites = favoritesOf(data.media, item.kind, year)
   const isFavorite = favorites.some(({ id }) => id === item.id)
   const label = isFavorite ? `Quitar de ${words.favorite}s` : `Marcar como ${words.favorite}`
 
@@ -40,7 +42,7 @@ export function FavoriteButton({ item, data, withLabel = false }: Props) {
       {choosing && (
         <Dialog label={`Cambiar ${words.favorite}`} className="swap" onClose={() => setChoosing(false)}>
           <header>
-            <h2>Ya tienes {favorites.length} {words.many} {words.favorite}s</h2>
+            <h2>Ya tienes {favorites.length} {words.many} {words.favorite}s de {year}</h2>
             <CloseButton onClose={() => setChoosing(false)} />
           </header>
           <p>¿Cuál quitas para poner «{item.title}»?</p>
