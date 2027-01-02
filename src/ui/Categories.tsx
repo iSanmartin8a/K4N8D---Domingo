@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { COLORS, colorVar, type Category } from '../types.ts'
+import { CATEGORY_COLORS, CONCERTS } from '../concerts.ts'
+import { colorVar, type Category } from '../types.ts'
 import type { Data } from '../useData.ts'
 import { DeleteButton, Dialog, useSubmit } from './Dialog.tsx'
 import { Signature } from './Signature.tsx'
 
 const LABELS: Record<string, string> = {
   coral: 'Coral', orange: 'Naranja', yellow: 'Amarillo', lime: 'Lima', green: 'Verde',
-  teal: 'Turquesa', sky: 'Celeste', blue: 'Azul', violet: 'Violeta', pink: 'Rosa',
+  teal: 'Turquesa', sky: 'Celeste', blue: 'Azul', pink: 'Rosa',
 }
 
 type FormProps = { data: Data; category?: Category; onDone: (category?: Category) => void }
@@ -16,8 +17,8 @@ export function CategoryForm({ data, category, onDone }: FormProps) {
   const [name, setName] = useState(category?.name ?? '')
   const [color, setColor] = useState(
     category?.color ??
-      COLORS.find((option) => !data.categories.some((other) => other.color === option)) ??
-      COLORS[data.categories.length % COLORS.length],
+      CATEGORY_COLORS.find((option) => !data.categories.some((other) => other.color === option)) ??
+      CATEGORY_COLORS[data.categories.length % CATEGORY_COLORS.length],
   )
   const { busy, error, run, submit } = useSubmit(() => {})
 
@@ -44,7 +45,7 @@ export function CategoryForm({ data, category, onDone }: FormProps) {
         required
       />
       <div className="swatches" role="radiogroup" aria-label="Color">
-        {COLORS.map((option) => (
+        {CATEGORY_COLORS.map((option) => (
           <label key={option} style={{ background: colorVar(option) }} title={LABELS[option]}>
             <input
               type="radio"
@@ -81,9 +82,11 @@ type BarProps = { data: Data; hidden: string[]; onToggle: (id: string) => void }
 export function CategoryBar({ data, hidden, onToggle }: BarProps) {
   const [editing, setEditing] = useState<Category | 'new' | null>(null)
   const close = () => setEditing(null)
+  // Conciertos es fija: aparece con el primero y solo se puede ocultar.
+  const categories = data.media.some((item) => item.kind === 'concert') ? [...data.categories, CONCERTS] : data.categories
   return (
     <div className="categories" role="group" aria-label="Categorías">
-      {data.categories.map((category) => (
+      {categories.map((category) => (
         <span key={category.id} className="chip" style={{ '--c': colorVar(category.color) } as React.CSSProperties}>
           <button
             aria-pressed={!hidden.includes(category.id)}
@@ -92,9 +95,11 @@ export function CategoryBar({ data, hidden, onToggle }: BarProps) {
           >
             <i /> {category.name}
           </button>
-          <button className="chip-edit" aria-label={`Editar ${category.name}`} onClick={() => setEditing(category)}>
-            ⋯
-          </button>
+          {category !== CONCERTS && (
+            <button className="chip-edit" aria-label={`Editar ${category.name}`} onClick={() => setEditing(category)}>
+              ⋯
+            </button>
+          )}
         </span>
       ))}
       <button className="chip-new" onClick={() => setEditing('new')}>+ Categoría</button>

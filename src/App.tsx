@@ -78,10 +78,15 @@ export function App({ user }: Props) {
 
   const events = useMemo(
     () => [
-      ...expandYearly(data.events, from, to).filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
+      ...expandYearly(data.events, from, to),
       ...concertEvents(data.media),
-    ],
+    ].filter((event) => !event.categoryId || !hidden.includes(event.categoryId)),
     [data.events, data.media, hidden, from, to],
+  )
+  // Ocultar los conciertos quita también sus pósters del mes; la estantería no cambia.
+  const media = useMemo(
+    () => (hidden.includes(CONCERTS.id) ? data.media.filter((item) => item.kind !== 'concert') : data.media),
+    [data.media, hidden],
   )
   const categories = useMemo(() => [...data.categories, CONCERTS], [data.categories])
 
@@ -242,8 +247,8 @@ export function App({ user }: Props) {
 
       <main className="calendar">
         {view === 'week' && <WeekView {...viewProps} days={days} isPicked={picked !== null} minutes={minutes} />}
-        {view === 'month' && <MonthView {...viewProps} key={monthOf(cursor)} media={data.media} />}
-        {view === 'year' && <YearView {...viewProps} key={year} media={data.media} onOpenDays={openDays} />}
+        {view === 'month' && <MonthView {...viewProps} key={monthOf(cursor)} media={media} />}
+        {view === 'year' && <YearView {...viewProps} key={year} media={media} onOpenDays={openDays} />}
       </main>
 
       {isPhone && (

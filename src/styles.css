@@ -187,6 +187,7 @@ a { color: inherit; }
 .chip:hover { background: var(--hover); }
 .chip button, .chip-new { height: 32px; white-space: nowrap; }
 .chip button:first-child { display: flex; align-items: center; gap: 8px; padding-left: 10px; }
+.chip button:only-child { padding-right: 10px; }
 .chip i {
   width: 11px;
   height: 11px;
@@ -487,7 +488,7 @@ a { color: inherit; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .check em { margin-left: auto; color: var(--muted); font-style: normal; font-size: 13px; }
-.swatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+.swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 .swatches label { aspect-ratio: 1; border-radius: 9px; cursor: pointer; }
 .swatches label:has(:checked) { box-shadow: 0 0 0 2px var(--raised), 0 0 0 4px var(--ink); }
 .actions { display: flex; justify-content: flex-end; gap: 6px; }

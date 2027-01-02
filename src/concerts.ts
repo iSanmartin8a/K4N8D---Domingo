@@ -1,5 +1,5 @@
 import { toMinutes } from './dates.ts'
-import type { CalendarEvent, Category, MediaItem } from './types.ts'
+import { COLORS, type CalendarEvent, type Category, type MediaItem } from './types.ts'
 
 // Un concierto se guarda una sola vez, en la estantería. El calendario lo pinta
 // además como un evento, hecho al vuelo: editarlo o borrarlo vale para los dos.
@@ -7,6 +7,9 @@ const PREFIX = 'concert:'
 const LENGTH = 120 // min que ocupa en la semana; la hora de fin no se sabe ni se enseña
 
 export const CONCERTS: Category = { id: 'concert', name: 'Conciertos', color: 'violet' }
+
+/** Los colores que se pueden elegir: el de los conciertos es solo suyo. */
+export const CATEGORY_COLORS = COLORS.filter((color) => color !== CONCERTS.color)
 
 export const concertEvents = (media: MediaItem[]): CalendarEvent[] =>
   media
