@@ -100,3 +100,11 @@ test('la migración de eventos anuales conserva los que había', async () => {
   await db.exec(await readFile(new URL('../supabase/2027-01-eventos-anuales.sql', import.meta.url), 'utf8'))
   assert.deepEqual(await as(ANA, 'select id from events where not yearly order by id'), before)
 })
+
+test('la migración de favoritas conserva la estantería', async () => {
+  await db.exec('alter table media drop column favorite')
+  const before = await as(ANA, 'select id from media order by id')
+  assert.ok(before.length > 0)
+  await db.exec(await readFile(new URL('../supabase/2027-01-favoritas.sql', import.meta.url), 'utf8'))
+  assert.deepEqual(await as(ANA, 'select id from media where not favorite order by id'), before)
+})

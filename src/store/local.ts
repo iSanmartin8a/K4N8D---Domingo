@@ -32,7 +32,9 @@ export const localStore: Store = {
   saveEvent: (event) => save('events', event),
   deleteEvent: (id) => remove('events', id),
   listMedia: async () => read('media'),
-  saveMedia: (item) => save('media', item),
+  saveMedia: async (items) => {
+    for (const item of items) await save('media', item)
+  },
   deleteMedia: (id) => remove('media', id),
   uploadPoster: (image) =>
     new Promise((resolve, reject) => {

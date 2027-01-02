@@ -6,6 +6,7 @@ import type { DateKey, MediaItem, MediaKind } from '../types.ts'
 import type { Data } from '../useData.ts'
 import { CloseButton, DeleteButton, Dialog, useSubmit } from './Dialog.tsx'
 import { Domingo } from './Domingo.tsx'
+import { FavoriteButton } from './Favorite.tsx'
 import { Poster } from './Poster.tsx'
 
 type Props = {
@@ -23,7 +24,7 @@ export function MediaDialog({ item, kind, defaultDate, today, data, onAdded, onC
   const [draft, setDraft] = useState<MediaItem | null>(item)
   const [query, setQuery] = useState('')
   const start = (from: Omit<SearchResult, 'sourceId'> & { sourceId: string | null }) =>
-    setDraft({ ...from, id: crypto.randomUUID(), kind, finishedOn: defaultDate, startTime: null })
+    setDraft({ ...from, id: crypto.randomUUID(), kind, finishedOn: defaultDate, startTime: null, favorite: false })
 
   const noun = KINDS[kind].one
   return (
@@ -198,7 +199,13 @@ function Details({ draft, setDraft, original, today, data, onAdded, onBack, onCl
       className="details"
       onSubmit={submit(async () => {
         await data.saveMedia(
-          { ...draft, title, creator: draft.creator?.trim() || null },
+          {
+            ...draft,
+            title,
+            creator: draft.creator?.trim() || null,
+            // La estrella se guarda aparte, mientras la ficha está abierta.
+            favorite: data.media.find(({ id }) => id === draft.id)?.favorite ?? false,
+          },
           upload?.blob ?? null,
           original?.posterUrl ?? null,
         )
@@ -210,7 +217,7 @@ function Details({ draft, setDraft, original, today, data, onAdded, onBack, onCl
       }}
     >
       <div className="sheet-top">
-        {original ? <span /> : <button type="button" className="back" onClick={onBack}>← Buscar</button>}
+        {original ? <FavoriteButton item={original} data={data} withLabel /> : <button type="button" className="back" onClick={onBack}>← Buscar</button>}
         <CloseButton onClose={onClose} />
       </div>
       <div className="details-poster">

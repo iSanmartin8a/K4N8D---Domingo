@@ -6,7 +6,7 @@ import type { MediaItem } from '../src/types.ts'
 
 const item = (changes: Partial<MediaItem>): MediaItem => ({
   id: 'a', kind: 'concert', title: 'Banda', creator: 'Sala', year: null, posterUrl: null, sourceId: null,
-  finishedOn: '2027-03-20', startTime: null, ...changes,
+  finishedOn: '2027-03-20', startTime: null, favorite: false, ...changes,
 })
 
 test('solo los conciertos salen como eventos, y se llega a su ficha', () => {

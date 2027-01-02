@@ -32,6 +32,8 @@ export type MediaItem = {
   /** 'HH:MM', solo en conciertos y si se sabe. */
   startTime: string | null
   sourceId: string | null
+  /** Como mucho cinco de cada tipo. */
+  favorite: boolean
 }
 
 export type View = 'week' | 'month' | 'year'

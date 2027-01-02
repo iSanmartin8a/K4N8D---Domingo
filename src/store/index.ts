@@ -12,7 +12,8 @@ export interface Store {
   saveEvent(event: CalendarEvent): Promise<void>
   deleteEvent(id: string): Promise<void>
   listMedia(): Promise<MediaItem[]>
-  saveMedia(item: MediaItem): Promise<void>
+  /** Todas o ninguna. */
+  saveMedia(items: MediaItem[]): Promise<void>
   deleteMedia(id: string): Promise<void>
   /** Guarda un póster ya reducido y devuelve su URL. */
   uploadPoster(image: Blob): Promise<string>

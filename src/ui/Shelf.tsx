@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { dayShort, diffDays, yearOf } from '../dates.ts'
 import { KIND_LIST, KINDS } from '../kinds.ts'
+import { shelfItems } from '../shelf.ts'
 import type { DateKey, MediaItem, MediaKind } from '../types.ts'
 import type { Data } from '../useData.ts'
 import { Celebration, Domingo } from './Domingo.tsx'
+import { FavoriteButton } from './Favorite.tsx'
 import { MediaDialog } from './MediaDialog.tsx'
 import { Poster } from './Poster.tsx'
 import { Signature } from './Signature.tsx'
@@ -18,20 +20,15 @@ export function Shelf({ data, today, onClose }: Props) {
   const [added, setAdded] = useState<MediaItem | null>(null)
 
   const ofYear = data.media.filter((item) => yearOf(item.finishedOn) === year)
-  const items = ofYear
-    .filter((item) => item.kind === kind)
-    // Primero lo que viene, empezando por lo más cercano; después, lo último.
-    .sort((a, b) => {
-      const isNext = a.finishedOn > today
-      if (isNext !== b.finishedOn > today) return isNext ? -1 : 1
-      return isNext ? a.finishedOn.localeCompare(b.finishedOn) : b.finishedOn.localeCompare(a.finishedOn)
-    })
+  const items = shelfItems(data.media, kind, year, today)
   const count = (which: MediaKind) => ofYear.filter((item) => item.kind === which && item.finishedOn <= today).length
   const lastYear = Math.max(yearOf(today), ...data.media.map((item) => yearOf(item.finishedOn)))
   const words = KINDS[kind]
   const whenLabel = ({ finishedOn: date, startTime }: MediaItem) => {
     const days = diffDays(today, date)
-    return days <= 0 ? dayShort(date) : `${dayShort(date)}${startTime ? `, ${startTime}` : ''} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
+    // Una favorita puede ser de otro año.
+    const day = yearOf(date) === year ? dayShort(date) : `${dayShort(date)} ${yearOf(date)}`
+    return days <= 0 ? day : `${day}${startTime ? `, ${startTime}` : ''} · ${days === 1 ? 'mañana' : `en\u00a0${days}\u00a0días`}`
   }
 
   const celebration = (item: MediaItem) => {
@@ -68,12 +65,15 @@ export function Shelf({ data, today, onClose }: Props) {
           <span aria-hidden>+</span> Añadir {words.one}
         </button>
         {items.map((item) => (
-          <button key={item.id} className={`poster-card ${item.finishedOn > today ? 'is-next' : ''}`} onClick={() => setDialog(item)}>
-            <Poster item={item} />
-            <strong>{item.title}</strong>
-            {item.kind === 'concert' && item.creator && <em>{item.creator}</em>}
-            <span>{whenLabel(item)}</span>
-          </button>
+          <div key={item.id} className="poster-slot">
+            <button className={`poster-card ${item.finishedOn > today ? 'is-next' : ''}`} onClick={() => setDialog(item)}>
+              <Poster item={item} />
+              <strong>{item.title}</strong>
+              {item.kind === 'concert' && item.creator && <em>{item.creator}</em>}
+              <span>{whenLabel(item)}</span>
+            </button>
+            <FavoriteButton item={item} data={data} />
+          </div>
         ))}
         {items.length === 0 && (
           <div className="shelf-empty">

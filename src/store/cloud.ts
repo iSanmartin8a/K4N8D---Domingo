@@ -23,6 +23,7 @@ type MediaRow = {
   finished_on: string
   start_time: string | null
   source_id: string | null
+  favorite: boolean
 }
 
 const toEvent = (row: EventRow): CalendarEvent => ({
@@ -58,6 +59,7 @@ const toMedia = (row: MediaRow): MediaItem => ({
   finishedOn: row.finished_on,
   startTime: row.start_time?.slice(0, 5) ?? null,
   sourceId: row.source_id,
+  favorite: row.favorite,
 })
 const fromMedia = (item: MediaItem): MediaRow => ({
   id: item.id,
@@ -69,6 +71,7 @@ const fromMedia = (item: MediaItem): MediaRow => ({
   finished_on: item.finishedOn,
   start_time: item.startTime ?? null,
   source_id: item.sourceId,
+  favorite: item.favorite ?? false,
 })
 
 const PAGE = 1000 // máximo de filas por respuesta de Supabase
@@ -120,13 +123,13 @@ export function cloudStore(supabase: SupabaseClient): Store {
         await all<MediaRow>((a, b) =>
           supabase
             .from('media')
-            .select('id,kind,title,creator,year,poster_url,finished_on,start_time,source_id')
+            .select('id,kind,title,creator,year,poster_url,finished_on,start_time,source_id,favorite')
             .order('finished_on')
             .order('id')
             .range(a, b),
         )
       ).map(toMedia),
-    saveMedia: (item) => check(supabase.from('media').upsert(fromMedia(item))),
+    saveMedia: (items) => check(supabase.from('media').upsert(items.map(fromMedia))),
     deleteMedia: (id) => remove('media', id),
 
     uploadPoster: async (image) => {

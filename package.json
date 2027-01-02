@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/dates.test.ts tests/concerts.test.ts tests/yearly.test.ts tests/demo.test.ts && node --single-threaded tests/schema.test.ts"
+    "test": "node --test tests/dates.test.ts tests/concerts.test.ts tests/yearly.test.ts tests/shelf.test.ts tests/demo.test.ts && node --single-threaded tests/schema.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/funnel-display": "^6.0.1",

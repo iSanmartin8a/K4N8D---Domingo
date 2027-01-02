@@ -46,6 +46,7 @@ create table public.media (
   finished_on date not null,
   start_time time,
   source_id text,
+  favorite boolean not null default false,
   created_at timestamptz not null default now()
 );
 

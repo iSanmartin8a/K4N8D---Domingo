@@ -597,6 +597,31 @@ a { color: inherit; }
 .poster-card > em { font-style: normal; font-size: 13px; overflow-wrap: anywhere; }
 .poster-card > span:last-child { color: var(--muted); font-size: 13px; }
 .poster-card.is-next > span:last-child { color: light-dark(#c22d0c, #ff8163); font-weight: 600; }
+/* La estrella, sobre el póster; con ratón sale al pasar por encima. */
+.poster-slot { position: relative; min-width: 0; }
+.poster-slot .poster-card { width: 100%; }
+.star { display: grid; place-content: center; width: 34px; height: 34px; border-radius: 11px; }
+.star svg { fill: none; stroke: currentColor; }
+.star[aria-pressed='true'] svg { fill: currentColor; animation: star 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes star { from { transform: scale(0.4) rotate(-40deg); } }
+.poster-slot .star { position: absolute; top: 7px; right: 7px; background: rgb(13 12 14 / 0.72); color: #fff; opacity: 0; transition: opacity 0.15s, transform 0.2s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.poster-slot:hover .star { transform: translateY(-4px); }
+.poster-slot:hover .star, .star:focus-visible, .star[aria-pressed='true'] { opacity: 1; }
+.poster-slot .star:hover { background: #0d0c0e; }
+.poster-slot .star[aria-pressed='true'] { background: var(--accent); color: #14171b; }
+/* Con el dedo se marca desde la ficha: aquí solo informa y no estorba al abrirla. */
+@media (hover: none) { .poster-slot .star { pointer-events: none; } }
+.star.has-label { display: flex; align-items: center; gap: 7px; width: auto; height: 38px; margin-left: -10px; padding: 0 12px 0 10px; color: var(--muted); }
+.star.has-label:hover { background: var(--hover); color: var(--ink); }
+.star.has-label[aria-pressed='true'] { color: var(--ink); font-weight: 600; }
+.star.has-label[aria-pressed='true'] svg { color: var(--accent); }
+.star-error { font-size: 13px; }
+.dialog.swap { width: min(620px, calc(100vw - 24px)); }
+.swap header { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin: -6px -8px 0 0; }
+.swap h2 { padding-top: 6px; font: 600 24px/1.15 var(--display); letter-spacing: -0.02em; text-wrap: balance; }
+.swap p { margin: 6px 0 18px; color: var(--muted); overflow-wrap: anywhere; }
+.swap-options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.swap-options strong { font-size: 14px; }
 .poster-add { aspect-ratio: 2 / 3; border: 1.5px dashed var(--muted); border-radius: 10px; color: var(--muted); display: grid; place-content: center; justify-items: center; gap: 4px; }
 .poster-add span { font: 300 44px/1 var(--display); }
 .poster-add:hover { color: var(--ink); border-color: var(--ink); }
@@ -685,7 +710,10 @@ a { color: inherit; }
   .dialog input:not(.big-input), .dialog textarea, .when input, .details-fields label input { font-size: 16px; }
   .dialog { margin-bottom: 12px; }
   .posters { grid-template-columns: repeat(3, 1fr); gap: 18px 10px; }
-  .results { grid-template-columns: repeat(3, 1fr); }
+  .results, .swap-options { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .swap-options { gap: 14px 10px; }
+  .poster-slot .star { top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 9px; }
+  .poster-slot .star svg { width: 15px; height: 15px; }
   .shelf-empty { flex-direction: column; align-items: start; gap: 8px; font-size: 16px; }
   .shelf-empty .domingo { width: 110px; }
   .day .domingo { right: 50%; translate: 50% 0; }

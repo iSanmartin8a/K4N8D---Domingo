@@ -66,9 +66,17 @@ export function useData(from: DateKey, to: DateKey) {
     },
     async saveMedia(item: MediaItem, upload: Blob | null, previousPoster: string | null) {
       const saved = upload ? { ...item, posterUrl: await store.uploadPoster(upload) } : item
-      await store.saveMedia(saved)
+      await store.saveMedia([saved])
       setMedia((rows) => upsert(rows, saved))
       if (previousPoster && previousPoster !== saved.posterUrl) await discardPoster(previousPoster)
+    },
+    /** Marca o desmarca; con `replaced`, le quita el sitio a otra en el mismo guardado. */
+    async setFavorite(id: string, favorite: boolean, replaced?: string) {
+      const changed = media
+        .filter((item) => item.id === id || item.id === replaced)
+        .map((item) => ({ ...item, favorite: item.id === id && favorite }))
+      await store.saveMedia(changed)
+      setMedia((rows) => changed.reduce(upsert, rows))
     },
     async deleteMedia(item: MediaItem) {
       await store.deleteMedia(item.id)
